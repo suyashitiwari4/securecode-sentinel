@@ -1,0 +1,25 @@
+import type { Finding, Scan } from "./types";
+
+const BASE = "http://localhost:8000";
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    headers: { "Content-Type": "application/json" },
+    ...init,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.detail ?? `Request failed (${res.status})`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const listScans = () => request<Scan[]>("/api/scans");
+
+export const startScan = (target = "sample_vuln") =>
+  request<Scan>("/api/scans", { method: "POST", body: JSON.stringify({ target }) });
+
+export const listFindings = (params: Record<string, string>) =>
+  request<{ total: number; items: Finding[] }>(
+    `/api/findings?${new URLSearchParams(params).toString()}`
+  );

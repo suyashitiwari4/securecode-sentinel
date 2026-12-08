@@ -1,0 +1,12 @@
+.container { max-width: 960px; margin: 0 auto; padding: 24px; font-family: system-ui, sans-serif; }
+.header { display: flex; justify-content: space-between; align-items: center; }
+button { padding: 8px 16px; border-radius: 6px; border: 1px solid #888; background: #f4f4f4; color: #1a1a1a; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #ddd; }
+.error { color: #b00020; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; background: #eee; color: #222; }
+.badge.running { background: #fff3cd; }
+.badge.completed { background: #d4edda; }
+.badge.partial { background: #ffe5b4; }
+.badge.failed { background: #f8d7da; }

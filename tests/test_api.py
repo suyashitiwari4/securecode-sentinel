@@ -35,7 +35,7 @@ def test_scan_starts_running_then_completes(client, fake_scanners):
     assert created.json()["status"] == "running"
 
     scan = client.get(f"/api/scans/{created.json()['id']}").json()
-    assert scan["status"] == "completed"
+    assert scan["status"] == "completed", scan["errors"]
     assert scan["finding_count"] == 2
     assert scan["severity_counts"] == {"HIGH": 2}
 
@@ -96,5 +96,5 @@ def test_scanner_failure_marks_scan_failed(client, monkeypatch):
 def test_real_scanners_end_to_end(client):
     scan_id = start_scan(client)
     scan = client.get(f"/api/scans/{scan_id}").json()
-    assert scan["status"] == "completed"
+    assert scan["status"] == "completed", scan["errors"]
     assert scan["finding_count"] > 0

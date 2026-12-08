@@ -241,3 +241,14 @@ def list_audit_logs(limit: int = Query(50, ge=1, le=200), db: Session = Depends(
     return [{"id": a.id, "action": a.action, "entity_type": a.entity_type,
              "entity_id": a.entity_id, "details": a.details,
              "created_at": a.created_at.isoformat()} for a in logs]
+@app.on_event("startup")
+def mark_stale_scans():
+    db = SessionLocal()
+    try:
+        for s in db.scalars(select(Scan).where(Scan.status == "running")).all():
+            s.status = "failed"
+            s.errors = {"internal": "Server restarted while this scan was running"}
+            s.finished_at = utcnow()
+        db.commit()
+    finally:
+        db.close()
