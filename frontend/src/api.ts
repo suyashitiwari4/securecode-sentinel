@@ -1,4 +1,5 @@
-import type { Finding, Scan } from "./types";
+import type { Finding, FindingStatus, Scan } from "./types";
+
 
 const BASE = "http://localhost:8000";
 
@@ -23,3 +24,8 @@ export const listFindings = (params: Record<string, string>) =>
   request<{ total: number; items: Finding[] }>(
     `/api/findings?${new URLSearchParams(params).toString()}`
   );
+  export const updateFindingStatus = (id: number, status: FindingStatus) =>
+  request<Finding>(`/api/findings/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });

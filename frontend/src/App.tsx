@@ -1,5 +1,6 @@
- import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { listScans, startScan } from "./api";
+import FindingsPage from "./FindingsPage";
 import type { Scan } from "./types";
 import "./App.css";
 
@@ -7,6 +8,7 @@ export default function App() {
   const [scans, setScans] = useState<Scan[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [openScan, setOpenScan] = useState<Scan | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -21,7 +23,6 @@ export default function App() {
     refresh();
   }, [refresh]);
 
-  // Poll every 2 seconds while any scan is still running.
   const anyRunning = scans.some((s) => s.status === "running");
   useEffect(() => {
     if (!anyRunning) return;
@@ -41,6 +42,10 @@ export default function App() {
     }
   }
 
+  if (openScan) {
+    return <FindingsPage scan={openScan} onBack={() => setOpenScan(null)} />;
+  }
+
   return (
     <main className="container">
       <header className="header">
@@ -53,6 +58,7 @@ export default function App() {
       {error && <p className="error">{error}</p>}
 
       <h2>Scan history</h2>
+      <p className="muted">Click a finished scan to see its findings.</p>
       <table>
         <thead>
           <tr>
@@ -67,7 +73,11 @@ export default function App() {
         </thead>
         <tbody>
           {scans.map((s) => (
-            <tr key={s.id}>
+            <tr
+              key={s.id}
+              className={s.status === "running" ? "" : "clickable"}
+              onClick={() => s.status !== "running" && setOpenScan(s)}
+            >
               <td>{new Date(s.created_at).toLocaleString()}</td>
               <td>{s.target}</td>
               <td>
