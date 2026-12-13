@@ -25,3 +25,11 @@ export interface Finding {
   evidence: string;
   status: FindingStatus;
 }
+export interface CompareResult {
+  scan_id: string;
+  baseline_id: string;
+  summary: { new: number; resolved: number; still_open: number };
+  new: Finding[];
+  resolved: Finding[];
+  still_open: Finding[];
+}

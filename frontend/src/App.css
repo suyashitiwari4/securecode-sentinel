@@ -25,3 +25,18 @@ tr.selected { background: #e8f0fe; }
 .badge.sev-MEDIUM { background: #ffe5b4; }
 .badge.sev-LOW { background: #d6e9f8; }
 .badge.sev-UNKNOWN { background: #eee; }
+.tabs { display: flex; gap: 8px; margin: 12px 0; }
+.tab { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; }
+.tab.active { border-bottom-color: #3b6fd4; font-weight: 600; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; }
+.cards { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.card { flex: 1; min-width: 140px; border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; background: #fafafa; }
+.card-number { font-size: 28px; font-weight: 700; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.bar-label { width: 70px; font-size: 13px; }
+.bar-track { flex: 1; background: #eee; border-radius: 6px; height: 16px; overflow: hidden; }
+.bar-fill { height: 100%; }
+.bar-fill.sev-HIGH { background: #e57373; }
+.bar-fill.sev-MEDIUM { background: #ffb74d; }
+.bar-fill.sev-LOW { background: #64b5f6; }
+.bar-value { width: 30px; text-align: right; font-size: 13px; }

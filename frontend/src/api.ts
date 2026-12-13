@@ -1,4 +1,4 @@
-import type { Finding, FindingStatus, Scan } from "./types";
+import type { CompareResult, Finding, FindingStatus, Scan } from "./types";
 
 
 const BASE = "http://localhost:8000";
@@ -29,3 +29,5 @@ export const listFindings = (params: Record<string, string>) =>
     method: "PATCH",
     body: JSON.stringify({ status }),
   });
+  export const compareScans = (scanId: string, baselineId: string) =>
+  request<CompareResult>(`/api/scans/${scanId}/compare/${baselineId}`);
