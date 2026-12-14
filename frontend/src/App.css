@@ -40,3 +40,5 @@ tr.selected { background: #e8f0fe; }
 .bar-fill.sev-MEDIUM { background: #ffb74d; }
 .bar-fill.sev-LOW { background: #64b5f6; }
 .bar-value { width: 30px; text-align: right; font-size: 13px; }
+.ai-panel { margin-top: 16px; padding-top: 12px; border-top: 1px solid #ddd; }
+.ai-panel h4 { margin: 0 0 8px; }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { listFindings, updateFindingStatus } from "./api";
 import type { Finding, FindingStatus, Scan } from "./types";
+import AiReviewPanel from "./AiReviewPanel"
 
 const PAGE_SIZE = 20;
 const STATUSES: FindingStatus[] = ["OPEN", "FIXED", "FALSE_POSITIVE", "ACCEPTED_RISK"];
@@ -208,6 +209,7 @@ export default function FindingsPage({ scan, onBack }: { scan: Scan; onBack: () 
                 ))}
               </select>
             </label>
+            <AiReviewPanel key={selected.id} finding={selected} />
           </aside>
         )}
       </div>

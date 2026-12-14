@@ -33,3 +33,16 @@ export interface CompareResult {
   resolved: Finding[];
   still_open: Finding[];
 }
+export interface AiReview {
+  id: number;
+  finding_id: number;
+  status: "completed" | "failed";
+  explanation: string;
+  impact: string;
+  remediation: string;
+  safer_example: string;
+  uncertainties: string;
+  model: string;
+  error: string | null;
+  created_at: string;
+}

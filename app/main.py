@@ -13,6 +13,10 @@ from app.db import SessionLocal, get_db
 from app.models import AuditLog, Finding, Scan, utcnow
 from app.services.runner import run_scanners
 from app.services.scanner import make_fingerprint, parse_gitleaks, parse_semgrep
+from app.models import AiReview  # add to the existing "from app.models import ..." line
+from app.services.ai_review import (
+    MODEL, AiNotConfigured, AiReviewError, build_context, generate_review,
+)
 
 logger = logging.getLogger("sentinel")
 
@@ -252,3 +256,58 @@ def mark_stale_scans():
         db.commit()
     finally:
         db.close()
+def review_dict(r):
+    return {
+        "id": r.id, "finding_id": r.finding_id, "status": r.status,
+        "explanation": r.explanation, "impact": r.impact, "remediation": r.remediation,
+        "safer_example": r.safer_example, "uncertainties": r.uncertainties,
+        "model": r.model, "error": r.error, "created_at": r.created_at.isoformat(),
+    }
+
+
+@app.post("/api/findings/{finding_id}/ai-review")
+def create_ai_review(finding_id: int, db: Session = Depends(get_db)):
+    finding = db.get(Finding, finding_id)
+    if finding is None:
+        raise HTTPException(status_code=404, detail="Finding not found")
+
+    context = build_context(
+        finding.file, finding.line, finding.evidence, finding.scanner, ALLOWED_TARGETS
+    )
+    review = db.scalar(select(AiReview).where(AiReview.finding_id == finding_id)) \
+        or AiReview(finding_id=finding_id)
+
+    out, error = None, None
+    try:
+        out = generate_review(finding_dict(finding), context)
+    except AiNotConfigured as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except AiReviewError as exc:
+        error = str(exc)
+
+    review.model = MODEL
+    review.created_at = utcnow()
+    if out is not None:
+        review.status = "completed"
+        review.explanation, review.impact = out.explanation, out.impact
+        review.remediation, review.safer_example = out.remediation, out.safer_example
+        review.uncertainties, review.error = out.uncertainties, None
+    else:
+        review.status, review.error = "failed", error
+    db.add(review)
+    audit(db, "ai_review.completed" if out else "ai_review.failed", "finding", finding_id,
+          {"model": MODEL})
+    db.commit()
+
+    if error:
+        raise HTTPException(status_code=502, detail=f"AI review failed: {error}")
+    db.refresh(review)
+    return review_dict(review)
+
+
+@app.get("/api/findings/{finding_id}/ai-review")
+def get_ai_review(finding_id: int, db: Session = Depends(get_db)):
+    review = db.scalar(select(AiReview).where(AiReview.finding_id == finding_id))
+    if review is None:
+        raise HTTPException(status_code=404, detail="No AI review for this finding yet")
+    return review_dict(review)
