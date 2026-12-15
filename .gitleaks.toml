@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Intentionally fake secrets used as scanner test fixtures"
+paths = ['''sample_vuln/''']
