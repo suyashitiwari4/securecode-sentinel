@@ -1,14 +1,8 @@
 fastapi
 uvicorn
 httpx
-pytest
-semgrep
 sqlalchemy
 psycopg[binary]
 alembic
 python-dotenv
 anthropic
-semgrep
-opentelemetry-api==1.37.0
-opentelemetry-sdk==1.37.0
-opentelemetry-semantic-conventions==0.58b0
